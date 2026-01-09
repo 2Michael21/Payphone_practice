@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="stylesheet" href="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.css"> 
+      <script type="module" src="https://cdn.payphonetodoesposible.com/box/v1.1/payphone-payment-box.js"></script> 
+</head>
+<body>
+    <div id="pp-button"></div>
+</body>
+<script>
+    // Integración con backend PHP para crear la transacción PayPhone
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('pp-button').innerHTML = '<button id="pagarBtn">Pagar con PayPhone</button>';
+        document.getElementById('pagarBtn').addEventListener('click', function() {
+            // Datos de ejemplo, puedes obtenerlos de un formulario
+            const phoneNumber = '+593999999999';
+            const amount = 3.15; // Monto en dólares
+            fetch('crear_transaccion.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `phoneNumber=${encodeURIComponent(phoneNumber)}&amount=${encodeURIComponent(amount)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.paymentUrl) {
+                    window.location.href = data.paymentUrl;
+                } else if (data.transactionId) {
+                    // Si la API retorna un transactionId, redirige al flujo de PayPhone
+                    window.location.href = `https://pay.payphonetodo.com/pay?transactionId=${data.transactionId}`;
+                } else {
+                    alert('Error al crear la transacción: ' + (data.error || 'Desconocido'));
+                }
+            })
+            .catch(err => alert('Error de red: ' + err));
+        });
+    });
+</script>
+</html>
